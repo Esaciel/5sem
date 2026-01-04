@@ -1,0 +1,52 @@
+void writer(int pipefd[2]) {
+    close(pipefd[1]);
+
+    FILE *file = fopen(FILENAME, "w+b");
+    if (file == NULL) {
+        perror("fopen");
+        exit(EXIT_FAILURE);
+    }
+
+    size_t total_bits_written = 0;
+    uint8_t last_byte = 0, combined_byte;
+    sequence_t seq;
+    size_t offset_from_prev, offset_to_next;
+
+    while (keep_running) {
+        int bytes_read = read(pipefd[0], &seq, sizeof(sequence_t));
+        if (bytes_read == 0) {
+            break;
+        }
+        else if (bytes_read < 0) {
+            if (errno != EINTR) {
+                perror("read");
+            }
+        }
+
+        offset_from_prev = REMAINING_BITS(total_bits_written);
+        offset_to_next = 8 - offset_from_prev;
+
+        if (offset_from_prev) {
+            fseek(file, -1, SEEK_END);
+            fread(&last_byte, 1, 1, file);
+            fseek(file, -1, SEEK_END);
+        } else {
+            fseek(file, 0, SEEK_END);
+        }
+
+        last_byte &= (~0u << offset_to_next);
+
+        for (int i = 0; i < COVERED_BYTES(seq.bit_length); i++) {
+            combined_byte = ((seq.bytes[i] >> offset_from_prev) | last_byte);
+            last_byte = seq.bytes[i] << offset_to_next;
+            fwrite(&combined_byte, 1, 1, file); fflush(file);
+        }
+        if (REMAINING_BITS(seq.bit_length - 1) + offset_from_prev > 7) {
+            fwrite(&last_byte, 1, 1, file); fflush(file);
+        }
+        total_bits_written += seq.bit_length;
+    }
+    fclose(file);
+    close(pipefd[0]);
+    exit(EXIT_SUCCESS);
+}

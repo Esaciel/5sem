@@ -1,0 +1,69 @@
+import re
+import PyPDF2
+import os
+
+def find_incorrect_captions(pdf_path):
+    """
+    Сканирует PDF-файл и ищет подписи к рисункам, таблицам и листингам,
+    которые нарушают ГОСТ (заканчиваются точкой).
+    
+    :param pdf_path: Путь к файлу PDF
+    :return: Список кортежей (номер_страницы, полная_строка, название)
+    """
+    
+    if not os.path.exists(pdf_path):
+        raise FileNotFoundError(f"Файл не найден: {pdf_path}")
+
+    # Регулярное выражение для поиска подписей
+    # Флаги:
+    # re.VERBOSE - для многострочной записи паттерна с комментариями
+    # re.IGNORECASE - игнорировать регистр (Рисунок/рисунок)
+    # re.MULTILINE - ^ и $ работают для каждой строки текста
+    regex_pattern = r"""
+        ^\s*                                # Начало строки (с возможными пробелами)
+        (?P<type>Рисунок|Таблица|Листинг)   # Тип элемента
+        \s+                                 # Пробелы
+        (?P<number>\d+(?:\.\d+)*)           # Номер (напр. 1, 1.2, 2.1.5)
+        \s*                                 # Опциональные пробелы
+        (?:-|–|—)                           # Разделитель (дефис, короткое или длинное тире)
+        \s+                                 # Обязательный пробел
+        (?P<title>.*?)                      # Название (ленивый захват до точки или конца строки)
+        (?P<error_dot>\.)?                  # ГРУППА ОШИБКИ: Точка в конце строки
+        \s*                                 # Возможные пробелы в конце
+        $                                   # Конец строки
+    """
+    
+    pattern = re.compile(regex_pattern, re.VERBOSE | re.IGNORECASE | re.MULTILINE)
+    
+    incorrect_captions = []
+
+    try:
+        # Открываем PDF в бинарном режиме
+        with open(pdf_path, 'rb') as f:
+            reader = PyPDF2.PdfReader(f)
+            
+            # Перебор всех страниц
+            for page_num, page in enumerate(reader.pages):
+                try:
+                    text = page.extract_text()
+                    if not text:
+                        continue
+                        
+                    # Поиск всех совпадений на текущей странице
+                    for match in pattern.finditer(text):
+                        # Проверяем, была ли захвачена точка в конце
+                        if match.group('error_dot'):
+                            full_match = match.group(0).strip()
+                            title_part = match.group('title').strip()
+                            
+                            # Добавляем в список (номер страницы начинается с 0, поэтому +1)
+                            incorrect_captions.append((page_num + 1, full_match, title_part))
+                            
+                except Exception as e:
+                    print(f"Ошибка при обработке страницы {page_num + 1}: {e}")
+                    
+    except Exception as e:
+        print(f"Критическая ошибка при чтении файла: {e}")
+        return []
+
+    return incorrect_captions

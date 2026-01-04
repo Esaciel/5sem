@@ -1,0 +1,9 @@
+void recursive(int n, int current) {
+  if (current > n)
+  {
+    cout << endl;
+    return;
+  }
+  cout << current << ' ';
+  recursive(n, current + 1);
+}

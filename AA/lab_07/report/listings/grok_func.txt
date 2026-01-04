@@ -1,0 +1,89 @@
+import PyPDF2
+import re
+
+def find_invalid_captions(pdf_path: str):
+    """
+    Ищет в PDF-документе некорректные подписи к рисункам, таблицам и листингам.
+    Некорректная подпись — та, в которой название заканчивается точкой.
+    
+    Параметры:
+        pdf_path (str): путь к PDF-файлу
+        
+    Возвращает:
+        list[tuple[int, str, str]]: список кортежей (номер_страницы, полная_подпись, название)
+        где название заканчивается точкой (некорректно по ГОСТ).
+    """
+    # Регулярное выражение из предыдущего ответа
+    pattern = re.compile(
+        r'(?P<type>Рисунок|Таблица|Листинг)\s+(?P<number>\d+(?:\.\d+)*)\s*[–—-]\s*(?P<title>.+?)'
+        r'(?P<ending>\.\s*$|\.$|$)',
+        re.IGNORECASE
+    )
+    
+    invalid_captions = []
+    
+    try:
+        with open(pdf_path, 'rb') as file:
+            reader = PyPDF2.PdfReader(file)
+            num_pages = len(reader.pages)
+            
+            for page_num in range(num_pages):
+                page = reader.pages[page_num]
+                text = page.extract_text()
+                
+                if not text:
+                    continue
+                print(text)
+                
+                # Разбиваем текст на строки, но сохраняем возможность многострочных подписей
+                lines = text.split('\n')
+                
+                # Перебираем строки и пытаемся найти подписи
+                for line in lines:
+                    line_stripped = line.strip()
+                    if not line_stripped:
+                        continue
+                    
+                    match = pattern.search(line_stripped)
+                    if match:
+                        full_caption = match.group(0).strip()
+                        title = match.group('title').strip()
+                        ending = match.group('ending')
+                        
+                        # Проверяем, заканчивается ли название точкой
+                        # ending содержит '.' если есть точка в конце
+                        has_period_at_end = ending.startswith('.')
+                        
+                        if has_period_at_end:
+                            invalid_captions.append(
+                                (page_num + 1, full_caption, title + '.')
+                            )
+    
+    except FileNotFoundError:
+        print(f"Ошибка: Файл не найден — {pdf_path}")
+        return []
+    except PyPDF2.errors.PdfReadError:
+        print(f"Ошибка: Не удалось прочитать PDF-файл — {pdf_path}")
+        return []
+    except Exception as e:
+        print(f"Неизвестная ошибка: {e}")
+        return []
+    
+    return invalid_captions
+
+
+# Пример вызова функции
+if __name__ == "__main__":
+    pdf_file = "example.pdf"  # Замените на реальный путь к вашему PDF
+    
+    invalid = find_invalid_captions(pdf_file)
+    
+    if invalid:
+        print("Найдены некорректные подписи (название заканчивается точкой):\n")
+        for page, full_caption, title in invalid:
+            print(f"Страница {page}")
+            print(f"   Подпись: {full_caption}")
+            print(f"   Название с ошибкой: {title}")
+            print()
+    else:
+        print("Некорректных подписей не найдено или файл не содержит текста.")

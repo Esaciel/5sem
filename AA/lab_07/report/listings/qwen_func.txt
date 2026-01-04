@@ -1,0 +1,53 @@
+import PyPDF2
+import re
+
+def find_incorrect_captions(pdf_path):
+    """
+    Функция находит некорректные подписи к иллюстративным элементам в PDF-файле.
+    Под некорректной подписью понимается такая, которая заканчивается на точку.
+    """
+    # Регулярное выражение для поиска подписей
+    pattern = r'(Рис(?:унок|\.?)|Таблица|Табл\.?|Листинг|Лист\.?)\s*(\d+\.?\d*)\s*[-–—]\s*(.+?)([.]?)$'
+
+    incorrect_captions = []
+
+    with open(pdf_path, 'rb') as file:
+        reader = PyPDF2.PdfReader(file)
+        for page_num, page in enumerate(reader.pages, start=1):
+            text = page.extract_text()
+
+            # Разбиваем текст на строки, чтобы обработать каждую строку отдельно
+            lines = text.splitlines()
+
+            for line in lines:
+                # Игнорируем регистр
+                match = re.search(pattern, line.strip(), re.IGNORECASE)
+                if match:
+                    full_caption = match.group(0)
+                    title = match.group(3).strip()
+                    ending_dot = match.group(4)
+
+                    if ending_dot:
+                        # Некорректная подпись — заканчивается на точку
+                        incorrect_captions.append((page_num, full_caption, title))
+
+    return incorrect_captions
+
+
+# Пример вызова и тестовый вывод
+if __name__ == "__main__":
+    # Замените 'test_document.pdf' на путь к вашему PDF-файлу
+    pdf_file = 'test_document.pdf'
+
+    try:
+        results = find_incorrect_captions(pdf_file)
+        if results:
+            print("Найдены некорректные подписи:")
+            for page, caption, title in results:
+                print(f"Стр. {page}: '{caption}' -> Название: '{title}'")
+        else:
+            print("Некорректных подписей не найдено.")
+    except FileNotFoundError:
+        print(f"Файл {pdf_file} не найден.")
+    except Exception as e:
+        print(f"Произошла ошибка: {e}")

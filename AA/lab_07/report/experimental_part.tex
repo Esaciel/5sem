@@ -1,0 +1,99 @@
+\chapter{Исследовательская часть}
+
+В таблице~\ref{tbl:grok-gpt-qwen} представлены результаты анализа предложенных pdf-файлов приложениями, написанными тремя языковыми моделями. В таблице~\ref{tbl:firstin} представлены номера страниц первого вхождения ошибочных подписей для каждого документа, в котором таковые были обнаружены.
+
+\begin{table}[ht]
+	\small
+	\centering
+	\begin{threeparttable}
+		\caption{Сравнения числа обнаруженных ошибок приложениями от Grok 4.1, Qwen3-coder, Gemini 3 pro}
+		\label{tbl:grok-gpt-qwen}
+		\begin{tabularx}{\textwidth}{|X|c|c|c|}
+			\hline
+			& \multicolumn{3}{c|}{\bfseries Модели} \\
+			\cline{2-4}
+			\bfseries Файл & \bfseries Grok & \bfseries Qwen & \bfseries Gemini \\
+			\cline{2-4}
+			\hline
+			\_00.pdf & 0  & 0  & 0  \\
+			\hline
+			\_01.pdf & 0  & 0  & 0  \\
+			\hline
+			\_02.pdf & 0  & 0  & 0  \\
+			\hline
+			\_03.pdf & 0  & 0  & 0  \\
+			\hline
+			\_04.pdf & 0  & 0  & 0  \\
+			\hline
+			\_05.pdf & 0  & 0  & 0  \\
+			\hline
+			\_06.pdf & 0  & 0  & 0  \\
+			\hline
+			\_07.pdf & 2  & 2  & 2  \\
+			\hline
+			\_08.pdf & 0  & 0  & 0  \\
+			\hline
+			\_09.pdf & 0  & 0  & 0  \\
+			\hline
+			\_10.pdf & 0  & 0  & 0  \\
+			\hline
+			\_65-1.pdf & 0  & 0  & 0  \\
+			\hline
+		\end{tabularx}
+	\end{threeparttable}
+\end{table}
+
+\begin{table}[ht]
+	\small
+	\centering
+	\begin{threeparttable}
+		\caption{Координаты первой ошибочной подстроки от Grok 4.1, Qwen3-coder, Gemini 3 pro}
+		\label{tbl:firstin}
+		\begin{tabularx}{\textwidth}{|X|c|c|c|}
+			\hline
+			& \multicolumn{3}{c|}{\bfseries Модели} \\
+			\cline{2-4}
+			\bfseries Файл & \bfseries Grok & \bfseries Qwen & \bfseries Gemini \\
+			\cline{2-4}
+			\hline
+			\_07.pdf & Стр. 2  & Стр. 2  & Стр. 2  \\
+			\hline
+		\end{tabularx}
+	\end{threeparttable}
+\end{table}
+
+В таблице~\ref{tbl:complexity} представлены сложности алгоритмов языковых моделей по времени и по памяти.
+
+\begin{table}[ht]
+	\small
+	\centering
+	\begin{threeparttable}
+		\caption{Оценка сложности алгоритмов}
+		\label{tbl:complexity}
+		\begin{tabularx}{\textwidth}{|l|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+			\hline
+			& \multicolumn{3}{c|}{\bfseries Модели} \\
+			\cline{2-4}
+			\bfseries Характеристика & \bfseries Grok & \bfseries Qwen & \bfseries Gemini \\
+			\cline{2-4}
+			\hline
+			Временная сложность & $O(T)$ & $O(T)$ & $O(T)$ \\
+			\hline
+			Сложность по памяти & $O(N + P + M)$ & $O(N + P + M)$ & $O(N + P + M)$ \\
+			\hline
+		\end{tabularx}
+		\begin{tablenotes}
+			\small
+			\item $T$ — общий объём текста в PDF-документе
+			\item $P$ — объём текста на самой большой странице
+			\item $M$ — количество найденных некорректных подписей
+			\item $N$ — количество страниц в документе
+		\end{tablenotes}
+	\end{threeparttable}
+\end{table}
+
+\section{Вывод}
+
+В исследовательском разделе были отображены полученные результаты для набора файлов, оценена сложность полученного силами БЯМ алгоритма решения задачи. В результате исследования установлено, что результаты работы на всех входных файлах, временная сложность и сложность по памяти для алгоритмов от всех трёх языковых моделей оказались идентичными.
+
+\clearpage

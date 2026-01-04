@@ -1,0 +1,5 @@
+struct __sequence_t {
+    uint8_t bytes[COVERED_BYTES(MAX_BIT_LEN)];
+    size_t bit_length;
+};
+typedef struct __sequence_t sequence_t;

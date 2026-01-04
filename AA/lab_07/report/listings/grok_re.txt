@@ -1,0 +1,5 @@
+pattern = re.compile(
+    r'^(?P<type>Рисунок|Таблица|Листинг)\s+(?P<number>\d+(?:\.\d+)*)\s*[–—-]\s*(?P<title>.+?)'
+    r'(?P<ending>\.\s*$|$)',
+    re.IGNORECASE
+)
